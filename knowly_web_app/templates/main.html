@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-container">
+    <header class="main-header">
+        <h1>Knowly</h1>
+        <p>Добро пожаловать, {{ current_user.name }}!</p>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Выйти</a>
+    </header>
+    
+    <div class="main-menu">
+        <a href="{{ url_for('topics') }}" class="menu-card">
+            <div class="card-icon">📚</div>
+            <h3>Обучение</h3>
+            <p>Начните изучать новые темы</p>
+        </a>
+        
+        <a href="{{ url_for('statistics') }}" class="menu-card">
+            <div class="card-icon">📊</div>
+            <h3>Статистика</h3>
+            <p>Ваш прогресс обучения</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

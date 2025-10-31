@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="app-header">
+        <h1>Knowly</h1>
+        <p>Микрообучение для вашего развития</p>
+    </div>
+
+    <div class="auth-forms">
+        <div class="login-form">
+            <h2>Вход</h2>
+            <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+                <div class="form-group">
+                    <input type="tel" name="phone" placeholder="+7 (XXX) XXX-XXXX"
+                           pattern="\+7 \(\d{3}\) \d{3}-\d{4}"
+                           title="Формат: +7 (XXX) XXX-XXXX"
+                           autocomplete="off"
+                           required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="Пароль"
+                           autocomplete="current-password"
+                           required>
+                </div>
+                <button type="submit" class="btn btn-primary">Войти</button>
+            </form>
+        </div>
+
+        <div class="register-form">
+            <h2>Регистрация</h2>
+            <form method="POST" action="{{ url_for('register') }}" autocomplete="off">
+                <div class="form-group">
+                    <input type="text" name="name" placeholder="Ваше имя"
+                           autocomplete="name"
+                           required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" name="phone" placeholder="+7 (XXX) XXX-XXXX"
+                           pattern="\+7 \(\d{3}\) \d{3}-\d{4}"
+                           title="Формат: +7 (XXX) XXX-XXXX"
+                           autocomplete="off"
+                           required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="password" placeholder="Пароль"
+                           autocomplete="new-password"
+                           minlength="6"
+                           required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="confirm_password"
+                           placeholder="Подтвердите пароль"
+                           autocomplete="new-password"
+                           required>
+                </div>
+                <button type="submit" class="btn btn-secondary">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Дополнительные стили для улучшения UX */
+input[type="tel"] {
+    font-family: monospace;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+input:invalid {
+    border-color: #ff6b6b;
+}
+
+input:valid {
+    border-color: #51cf66;
+}
+
+/* Дополнительно: скрыть иконки автозаполнения в некоторых браузерах */
+input::-webkit-contacts-auto-fill-button {
+    visibility: hidden;
+    display: none !important;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+}
+</style>
+
+<script>
+// JavaScript для маски телефона
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInputs = document.querySelectorAll('input[type="tel"]');
+
+    phoneInputs.forEach(input => {
+        // Очищаем значение при фокусе
+        input.addEventListener('focus', function() {
+            if (this.value === '') {
+                this.value = '+7 (';
+            }
+        });
+
+        input.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            if (value.startsWith('7') || value.startsWith('8')) {
+                value = value.substring(1);
+            }
+
+            if (value.length > 0) {
+                value = value.substring(0, 10);
+                let formattedValue = '+7 (';
+
+                if (value.length > 0) {
+                    formattedValue += value.substring(0, 3);
+                }
+                if (value.length > 3) {
+                    formattedValue += ') ' + value.substring(3, 6);
+                }
+                if (value.length > 6) {
+                    formattedValue += '-' + value.substring(6, 10);
+                }
+
+                e.target.value = formattedValue;
+            }
+        });
+
+        // Обработка Backspace для удобного удаления
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace') {
+                setTimeout(() => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length === 0) {
+                        e.target.value = '';
+                    }
+                }, 0);
+            }
+        });
+
+        // Предотвращаем вставку с автозаполнением
+        input.addEventListener('paste', function(e) {
+            e.preventDefault();
+            let pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            let digits = pastedText.replace(/\D/g, '');
+
+            if (digits.startsWith('7') || digits.startsWith('8')) {
+                digits = digits.substring(1);
+            }
+
+            digits = digits.substring(0, 10);
+            let formattedValue = '+7 (';
+
+            if (digits.length > 0) {
+                formattedValue += digits.substring(0, 3);
+            }
+            if (digits.length > 3) {
+                formattedValue += ') ' + digits.substring(3, 6);
+            }
+            if (digits.length > 6) {
+                formattedValue += '-' + digits.substring(6, 10);
+            }
+
+            this.value = formattedValue;
+        });
+    });
+
+    // Дополнительно: очищаем поля при загрузке страницы
+    setTimeout(() => {
+        document.querySelectorAll('input[type="tel"]').forEach(input => {
+            if (input.value && !input.value.startsWith('+7 (')) {
+                input.value = '';
+            }
+        });
+    }, 100);
+});
+</script>
+{% endblock %}
